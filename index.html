@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHOCO RL — Cookie Empire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --bg2:#111118;
+  --bg3:#18181f;
+  --bg4:#1e1e28;
+  --border:#ffffff0d;
+  --border2:#ffffff1a;
+  --border3:#ffffff26;
+  --text:#e8e8f0;
+  --muted:#6b6b80;
+  --muted2:#9999aa;
+  --gold:#f5c842;
+  --gold2:#e8a020;
+  --blue:#3b82f6;
+  --blue2:#1d4ed8;
+  --purple:#a855f7;
+  --green:#22c55e;
+  --red:#ef4444;
+  --orange:#f97316;
+  --accent:#3b82f6;
+  --cookie-glow:rgba(245,200,66,.12);
+}
+html,body{height:100%;font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+
+/* NAV */
+#topbar{
+  height:52px;display:flex;align-items:center;gap:0;
+  background:rgba(10,10,15,.95);
+  border-bottom:1px solid var(--border2);
+  backdrop-filter:blur(12px);
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:0 20px;
+}
+.logo{display:flex;align-items:center;gap:2px;font-size:20px;font-weight:800;letter-spacing:-0.5px;text-decoration:none}
+.logo .choco{color:#fff}
+.logo .rl{color:var(--blue)}
+.nav-stats{margin-left:auto;display:flex;gap:20px;align-items:center}
+.nav-stat{display:flex;flex-direction:column;align-items:flex-end}
+.nav-stat-val{font-size:15px;font-weight:700;color:var(--gold);line-height:1}
+.nav-stat-lbl{font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
+.nav-user{margin-left:16px;display:flex;align-items:center;gap:10px;cursor:pointer;padding:6px 12px;border-radius:8px;border:1px solid var(--border2);transition:.2s;background:var(--bg3)}
+.nav-user:hover{border-color:var(--border3);background:var(--bg4)}
+.nav-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:14px}
+.nav-name{font-size:13px;font-weight:600}
+.nav-title-tag{font-size:10px;color:var(--blue);font-weight:500}
+
+/* LAYOUT */
+#app{
+  display:grid;
+  grid-template-columns:260px 1fr 300px;
+  height:calc(100vh - 52px);
+  margin-top:52px;
+  overflow:hidden;
+}
+
+/* PANELS */
+.panel{
+  background:var(--bg2);
+  border-color:var(--border2);
+  overflow-y:auto;
+  overflow-x:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:var(--bg4) transparent;
+}
+.panel::-webkit-scrollbar{width:3px}
+.panel::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+#left{border-right:1px solid var(--border2);padding:16px}
+#middle{
+  display:flex;flex-direction:column;align-items:center;
+  padding:24px 20px;gap:16px;
+  background:radial-gradient(ellipse 70% 50% at 50% 10%,rgba(59,130,246,.06),transparent);
+  overflow-y:auto;
+}
+#right{border-left:1px solid var(--border2);padding:16px}
+
+/* CARDS */
+.card{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  margin-bottom:10px;
+}
+.card-title{
+  font-size:10px;font-weight:600;
+  text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--muted);margin-bottom:10px;
+}
+
+/* COOKIE */
+#cookie-wrap{position:relative;cursor:pointer;user-select:none}
+#cookie-ring{
+  position:absolute;top:50%;left:50%;
+  width:220px;height:220px;
+  border-radius:50%;
+  border:1px solid var(--border2);
+  transform:translate(-50%,-50%);
+  animation:ring-pulse 3s ease-in-out infinite;
+  pointer-events:none;
+}
+#cookie-ring2{
+  position:absolute;top:50%;left:50%;
+  width:180px;height:180px;
+  border-radius:50%;
+  border:1px solid var(--border3);
+  transform:translate(-50%,-50%);
+  animation:ring-pulse 3s ease-in-out infinite .5s;
+  pointer-events:none;
+}
+@keyframes ring-pulse{0%,100%{opacity:.4;transform:translate(-50%,-50%) scale(1)}50%{opacity:.8;transform:translate(-50%,-50%) scale(1.03)}}
+#cookie{
+  font-size:110px;
+  line-height:1;
+  transition:transform .08s cubic-bezier(.34,1.56,.64,1);
+  display:block;
+  filter:drop-shadow(0 0 30px var(--cookie-glow));
+}
+#cookie-wrap:active #cookie{transform:scale(.88)}
+#cookie-wrap:hover #cookie{filter:drop-shadow(0 0 50px rgba(245,200,66,.2))}
+
+/* COUNTER */
+.cookie-count{
+  font-size:32px;font-weight:800;
+  color:#fff;letter-spacing:-1px;
+  text-align:center;line-height:1;
+}
+.cookie-count span{font-size:18px;font-weight:500;color:var(--muted2)}
+.cps-row{display:flex;gap:20px;justify-content:center}
+.cps-pill{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:999px;padding:5px 14px;
+  font-size:12px;color:var(--muted2);
+  display:flex;align-items:center;gap:6px;
+}
+.cps-pill b{color:var(--text);font-weight:600}
+
+/* TABS */
+.tabs{display:flex;gap:2px;width:100%;background:var(--bg3);border-radius:10px;padding:3px;border:1px solid var(--border)}
+.tab{
+  flex:1;padding:7px 4px;border:none;border-radius:8px;
+  background:transparent;color:var(--muted);
+  font-family:'Outfit',sans-serif;font-size:11px;font-weight:500;
+  cursor:pointer;transition:.2s;white-space:nowrap;
+}
+.tab.active{background:var(--bg4);color:var(--text);border:1px solid var(--border2)}
+.tab:hover:not(.active){color:var(--muted2)}
+#tab-body{
+  width:100%;background:var(--bg3);
+  border:1px solid var(--border);border-radius:12px;
+  padding:14px;max-height:340px;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:var(--bg4) transparent;
+}
+#tab-body::-webkit-scrollbar{width:3px}
+#tab-body::-webkit-scrollbar-thumb{background:var(--bg4)}
+
+/* UPGRADES */
+.upg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.upg{
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:10px;padding:8px 6px;
+  text-align:center;cursor:pointer;transition:.15s;
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.upg:hover:not(.upg-locked):not(.upg-bought){
+  border-color:var(--blue);background:#1a1a2e;transform:translateY(-1px);
+}
+.upg.upg-bought{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.05);cursor:default}
+.upg.upg-locked{opacity:.35;cursor:not-allowed}
+.upg-icon{font-size:20px;line-height:1}
+.upg-name{font-size:8px;font-weight:600;color:var(--text);line-height:1.2;text-align:center}
+.upg-cost{font-size:8px;color:var(--gold);font-weight:500}
+.upg-tooltip{
+  display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);
+  background:#0d0d14;border:1px solid var(--border2);border-radius:8px;
+  padding:8px 10px;width:150px;z-index:50;font-size:10px;color:var(--text);
+  line-height:1.5;text-align:left;pointer-events:none;white-space:normal;
+  box-shadow:0 8px 24px rgba(0,0,0,.6);
+}
+.upg:hover .upg-tooltip{display:block}
+
+/* QUEST */
+.quest{
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:10px;padding:10px 12px;margin-bottom:6px;
+}
+.quest.done{border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.04)}
+.quest-name{font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:6px}
+.quest-desc{font-size:10px;color:var(--muted2);margin:3px 0 6px}
+.progress-bar{height:4px;background:var(--bg2);border-radius:2px;overflow:hidden;margin:4px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:2px;transition:.4s}
+.quest-prog-text{font-size:9px;color:var(--muted)}
+.quest-reward{font-size:9px;color:var(--purple);margin-top:4px}
+
+/* ACHIEVEMENTS */
+.ach-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ach{
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:10px;padding:8px;text-align:center;position:relative;
+}
+.ach.earned{border-color:rgba(245,200,66,.3);background:rgba(245,200,66,.04)}
+.ach.locked{opacity:.3}
+.ach-icon{font-size:22px;display:block;margin-bottom:3px}
+.ach-name{font-size:8px;color:var(--muted2);line-height:1.2}
+.ach-tip{
+  display:none;position:absolute;bottom:calc(100%+6px);left:50%;transform:translateX(-50%);
+  background:#0d0d14;border:1px solid var(--border2);border-radius:8px;
+  padding:8px;width:120px;z-index:50;font-size:9px;color:var(--text);
+  box-shadow:0 8px 24px rgba(0,0,0,.6);pointer-events:none;white-space:normal;
+}
+.ach:hover .ach-tip{display:block}
+
+/* LEADERBOARD */
+.lb-row{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+}
+.lb-rank{font-size:12px;font-weight:700;color:var(--muted);min-width:28px;text-align:center}
+.lb-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--bg4);flex-shrink:0}
+.lb-info{flex:1;min-width:0}
+.lb-uname{font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-utitle{font-size:9px;color:var(--blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-score{font-size:11px;color:var(--gold);font-weight:700;white-space:nowrap}
+
+/* SKINS */
+.skin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.skin-card{
+  background:var(--bg4);border:1px solid var(--border);
+  border-radius:10px;padding:12px 8px;text-align:center;cursor:pointer;transition:.15s;
+}
+.skin-card:hover:not(.sk-locked){border-color:var(--blue);transform:translateY(-1px)}
+.skin-card.sk-active{border-color:var(--blue);background:rgba(59,130,246,.08)}
+.skin-card.sk-locked{opacity:.4;cursor:not-allowed}
+.skin-emoji{font-size:32px;display:block;margin-bottom:6px}
+.skin-label{font-size:10px;color:var(--text);font-weight:600}
+.skin-sub{font-size:8px;color:var(--muted);margin-top:2px}
+
+/* BUILDINGS */
+.bld{
+  display:flex;align-items:center;gap:12px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:12px;padding:10px 12px;
+  cursor:pointer;transition:.15s;margin-bottom:6px;
+}
+.bld:hover:not(.bld-locked){border-color:var(--border2);background:var(--bg4);transform:translateX(2px)}
+.bld.bld-locked{opacity:.4;cursor:not-allowed}
+.bld-emoji{font-size:26px;flex-shrink:0;width:36px;text-align:center}
+.bld-body{flex:1;min-width:0}
+.bld-name{font-size:13px;font-weight:600;color:var(--text)}
+.bld-info{font-size:10px;color:var(--muted2);margin-top:1px;display:flex;gap:8px}
+.bld-cps{font-size:10px;color:var(--green);font-weight:500}
+.bld-cost{font-size:12px;color:var(--gold);font-weight:700;white-space:nowrap}
+.bld-count{
+  min-width:36px;height:36px;border-radius:8px;
+  background:var(--bg4);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;color:var(--text);flex-shrink:0;
+}
+
+/* LEFT PANEL SPECIFICS */
+.res-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:12px}
+.res-lbl{color:var(--muted2);display:flex;align-items:center;gap:6px}
+.res-val{font-weight:700;color:var(--text)}
+
+.prestige-box{
+  background:linear-gradient(135deg,rgba(168,85,247,.1),rgba(59,130,246,.1));
+  border:1px solid rgba(168,85,247,.25);border-radius:10px;padding:12px;
+}
+.prestige-stars{font-size:22px;font-weight:800;color:var(--purple);margin-bottom:2px}
+.prestige-desc{font-size:10px;color:var(--muted2);margin-bottom:10px;line-height:1.4}
+.prestige-gain{font-size:10px;color:var(--purple);margin-bottom:8px}
+.btn-prestige{
+  width:100%;padding:8px;border-radius:8px;border:none;
+  background:linear-gradient(135deg,var(--purple),var(--blue));
+  color:#fff;font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;transition:.2s;
+}
+.btn-prestige:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
+.btn-prestige:disabled{opacity:.35;cursor:not-allowed}
+
+.mult-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.25);
+  border-radius:999px;padding:3px 8px;font-size:9px;color:var(--orange);
+  margin:2px;
+}
+
+/* AFK / OFFLINE */
+.offline-banner{
+  width:100%;background:rgba(34,197,94,.08);
+  border:1px solid rgba(34,197,94,.25);border-radius:10px;
+  padding:10px 14px;font-size:11px;color:var(--green);
+  text-align:center;display:none;
+}
+.event-banner{
+  width:100%;border-radius:10px;padding:10px 14px;
+  font-size:12px;font-weight:600;text-align:center;
+  border:1px solid;display:none;
+}
+
+/* MODALS */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  backdrop-filter:blur(8px);z-index:500;
+  display:flex;align-items:center;justify-content:center;
+}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:16px;padding:28px;
+  max-width:420px;width:92%;max-height:85vh;overflow-y:auto;
+}
+.modal h2{font-size:20px;font-weight:800;margin-bottom:6px;color:#fff}
+.modal p{font-size:12px;color:var(--muted2);margin-bottom:20px;line-height:1.5}
+.input{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;padding:10px 14px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;
+  margin-bottom:8px;transition:.2s;outline:none;
+}
+.input:focus{border-color:var(--blue)}
+.btn{
+  width:100%;padding:11px;border-radius:8px;border:none;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:.2s;margin-bottom:6px;
+}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff}
+.btn-primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.btn-ghost{background:var(--bg3);color:var(--muted2);border:1px solid var(--border2)}
+.btn-ghost:hover{border-color:var(--border3);color:var(--text)}
+.btn-danger{background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff}
+.btn-danger:hover{filter:brightness(1.1)}
+
+/* TITLE SELECTOR */
+.title-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.title-opt{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:8px 10px;
+  font-size:11px;cursor:pointer;transition:.15s;color:var(--muted2);
+}
+.title-opt:hover:not(.tl-locked){border-color:var(--border2);color:var(--text)}
+.title-opt.tl-active{border-color:var(--blue);color:var(--blue);background:rgba(59,130,246,.08)}
+.title-opt.tl-locked{opacity:.3;cursor:not-allowed}
+
+/* NOTIFICATIONS */
+#toasts{position:fixed;top:62px;right:14px;z-index:600;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:10px;padding:10px 14px;font-size:12px;
+  min-width:200px;max-width:280px;
+  animation:toastIn .3s ease,toastOut .4s ease 2.6s forwards;
+  display:flex;align-items:center;gap:8px;
+}
+.toast.t-success{border-color:rgba(34,197,94,.4);color:var(--green)}
+.toast.t-ach{border-color:rgba(168,85,247,.4);color:var(--purple)}
+.toast.t-event{border-color:rgba(249,115,22,.4);color:var(--orange);font-weight:700}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes toastOut{to{transform:translateX(110%);opacity:0}}
+
+/* FLOAT TEXT */
+.floatTxt{
+  position:fixed;pointer-events:none;
+  font-size:15px;font-weight:800;color:var(--gold);
+  font-family:'Outfit',sans-serif;
+  animation:floatUp .8s ease forwards;z-index:700;
+  text-shadow:0 0 10px rgba(245,200,66,.5);
+}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-56px)}}
+
+/* MISC */
+.section-lbl{
+  font-size:10px;font-weight:600;
+  text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--muted);margin-bottom:8px;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:3px;
+  background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);
+  border-radius:999px;padding:2px 7px;font-size:9px;color:var(--blue);font-weight:600;
+}
+.badge.g{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.25);color:var(--green)}
+.badge.p{background:rgba(168,85,247,.1);border-color:rgba(168,85,247,.25);color:var(--purple)}
+.sep{height:1px;background:var(--border);margin:10px 0}
+.afk-card{
+  background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.15);
+  border-radius:10px;padding:10px;
+}
+.afk-row{display:flex;justify-content:space-between;font-size:11px;margin-bottom:2px}
+.afk-row span:last-child{color:var(--green);font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <a class="logo" href="#">
+    <span class="choco">CHOCO</span><span class="rl">RL</span>
+  </a>
+  <div class="nav-stats">
+    <div class="nav-stat">
+      <div class="nav-stat-val" id="nav-total">0</div>
+      <div class="nav-stat-lbl">cookies totaux</div>
+    </div>
+    <div class="nav-stat">
+      <div class="nav-stat-val" id="nav-cps">0</div>
+      <div class="nav-stat-lbl">par seconde</div>
+    </div>
+    <div class="nav-stat">
+      <div class="nav-stat-val" id="nav-prestige" style="color:var(--purple)">✨0</div>
+      <div class="nav-stat-lbl">prestige</div>
+    </div>
+  </div>
+  <div class="nav-user" id="nav-user-btn">
+    <div class="nav-avatar" id="nav-avatar">🍪</div>
+    <div>
+      <div class="nav-name" id="nav-username">Invité</div>
+      <div class="nav-title-tag" id="nav-title">Apprenti Boulanger</div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+
+<!-- LEFT -->
+<div class="panel" id="left">
+
+  <div class="card">
+    <div class="card-title">Ressources</div>
+    <div class="res-row"><span class="res-lbl">💜 Essence</span><span class="res-val" id="r-essence">0</span></div>
+    <div class="res-row"><span class="res-lbl">🔵 Magie</span><span class="res-val" id="r-magic">0</span></div>
+    <div class="res-row"><span class="res-lbl">⭐ Poussière</span><span class="res-val" id="r-stardust">0</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Multiplicateurs</div>
+    <div id="mults-list" style="font-size:10px;color:var(--muted)">Aucun actif</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">AFK</div>
+    <div class="afk-card">
+      <div class="afk-row"><span style="color:var(--muted2)">Temps absent</span><span id="afk-time">—</span></div>
+      <div class="afk-row"><span style="color:var(--muted2)">Récupérés</span><span id="afk-earned">—</span></div>
+    </div>
+  </div>
+
+  <div class="prestige-box">
+    <div class="card-title" style="color:var(--purple)">✨ Prestige</div>
+    <div class="prestige-stars" id="prestige-count">0 étoiles</div>
+    <div class="prestige-desc">Réinitialisez votre progression pour des bonus permanents.<br>1 étoile = +2% CPS.</div>
+    <div class="prestige-gain" id="prestige-preview">Vous gagneriez: 0 étoile(s)</div>
+    <button class="btn-prestige" id="btn-prestige" disabled>✨ Prestige</button>
+  </div>
+
+</div>
+
+<!-- MIDDLE -->
+<div class="panel" id="middle">
+  <div class="offline-banner" id="offline-banner"></div>
+  <div class="event-banner" id="event-banner"></div>
+
+  <div id="cookie-wrap">
+    <div id="cookie-ring"></div>
+    <div id="cookie-ring2"></div>
+    <div id="cookie">🍪</div>
+  </div>
+
+  <div>
+    <div class="cookie-count" id="count-display">0 <span>cookies</span></div>
+  </div>
+
+  <div class="cps-row">
+    <div class="cps-pill">⚡ <b id="cps-val">0</b> /sec</div>
+    <div class="cps-pill">👆 <b id="cpc-val">1</b> /clic</div>
+  </div>
+  <div style="font-size:10px;color:var(--muted);text-align:center" id="total-info">Total produit: 0</div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="upgrades">🔮 Amélios</button>
+    <button class="tab" data-tab="quests">📜 Quêtes</button>
+    <button class="tab" data-tab="achievements">🏆 Succès</button>
+    <button class="tab" data-tab="leaderboard">👑 Top</button>
+    <button class="tab" data-tab="skins">🎨 Skins</button>
+  </div>
+
+  <div id="tab-body"></div>
+</div>
+
+<!-- RIGHT -->
+<div class="panel" id="right">
+  <div class="section-lbl" style="margin-bottom:12px">🏭 Bâtiments</div>
+  <div id="buildings-list"></div>
+</div>
+
+</div>
+
+<!-- TOASTS -->
+<div id="toasts"></div>
+
+<!-- AUTH MODAL -->
+<div class="overlay" id="auth-modal">
+  <div class="modal">
+    <h2>🍪 CHOCO<span style="color:var(--blue)">RL</span></h2>
+    <p>Créez un compte pour sauvegarder votre progression et apparaître dans le classement mondial !</p>
+    <input class="input" id="auth-user" placeholder="Nom d'utilisateur (min 2 car.)" maxlength="20">
+    <input class="input" id="auth-pass" placeholder="Mot de passe (min 3 car.)" type="password" maxlength="30">
+    <button class="btn btn-primary" id="btn-login">Se connecter / S'inscrire</button>
+    <button class="btn btn-ghost" id="btn-guest">Jouer en invité</button>
+    <div style="font-size:9px;color:var(--muted);text-align:center;margin-top:8px">Données sauvegardées localement dans votre navigateur</div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="overlay" id="profile-modal" style="display:none">
+  <div class="modal">
+    <h2>👤 Profil</h2>
+    <div class="section-lbl">Titre équipé</div>
+    <div class="title-grid" id="title-grid"></div>
+    <div class="sep"></div>
+    <div class="section-lbl">Apparence du cookie</div>
+    <div id="profile-skins" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div>
+    <div class="sep"></div>
+    <button class="btn btn-ghost" id="btn-close-profile" style="margin-top:4px">Fermer</button>
+  </div>
+</div>
+
+<!-- PRESTIGE MODAL -->
+<div class="overlay" id="prestige-modal" style="display:none">
+  <div class="modal">
+    <h2>✨ Confirmer le Prestige</h2>
+    <p id="prestige-modal-txt"></p>
+    <button class="btn btn-danger" id="btn-confirm-prestige">Confirmer le Prestige</button>
+    <button class="btn btn-ghost" id="btn-cancel-prestige">Annuler</button>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+const G = {
+  cookies: 0, totalCookies: 0, allTimeCookies: 0, totalClicks: 0,
+  cps: 0, cpc: 1,
+  prestige: 0, prestigeMulti: 1,
+  activeTab: 'upgrades',
+  skin: '🍪', title: 'Apprenti Boulanger',
+  unlockedTitles: ['Apprenti Boulanger'],
+  unlockedSkins: ['🍪'],
+  achievements: [], upgrades: [], quests: [],
+  resources: { essence: 0, magic: 0, stardust: 0 },
+  username: 'Invité', loggedIn: false,
+  lastSave: Date.now(), lastTick: Date.now(),
+  eventEffects: [], stormTimer: 0, eventCooldown: 90,
+};
+
+const buildings = {};
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const BLDS = [
+  { id:'cursor',    name:'Curseur Enchanté',   icon:'🖱️', desc:'Clique tout seul',        base:15,      cps:.1  },
+  { id:'farm',      name:'Ferme à Biscuits',   icon:'🌾', desc:'Cultive des cookies',     base:100,     cps:.5  },
+  { id:'mine',      name:'Mine de Sucre',       icon:'⛏️', desc:'Extrait du sucre',        base:500,     cps:2   },
+  { id:'factory',   name:'Usine Magique',       icon:'🏭', desc:'Production en masse',     base:2000,    cps:8   },
+  { id:'lab',       name:'Labo Alchimique',     icon:'🧪', desc:'Génère de l\'Essence',    base:10000,   cps:30  },
+  { id:'portal',    name:'Portail Cosmique',    icon:'🌀', desc:'Import dimensionnel',     base:50000,   cps:100 },
+  { id:'timemachine',name:'Machine Temporelle', icon:'⏱️', desc:'Vole des cookies',        base:250000,  cps:400 },
+  { id:'antimatter',name:'Condenseur AM',       icon:'⚛️', desc:'Annihilation',            base:1e6,     cps:1500},
+  { id:'prism',     name:'Prisme Infini',       icon:'🔷', desc:'Cookies = lumière',       base:5e6,     cps:6000},
+];
+BLDS.forEach(b => { buildings[b.id] = { count: 0 }; });
+
+const UPGRADES = [
+  { id:'better_clicks',  name:'Doigt Expert',         icon:'👆', cost:100,    desc:'Clics ×2',                       type:'click',    val:2,   req:null             },
+  { id:'golden_touch',   name:'Toucher Doré',          icon:'✨', cost:500,    desc:'Clics ×3',                       type:'click',    val:3,   req:'better_clicks'  },
+  { id:'diamond_hands',  name:'Mains de Diamant',      icon:'💎', cost:5000,   desc:'Clics ×5',                       type:'click',    val:5,   req:'golden_touch'   },
+  { id:'cursor_sync',    name:'Synchro Curseurs',      icon:'🖱️', cost:300,    desc:'Curseurs ×2',                    type:'bld',      bld:'cursor', val:2, req:null },
+  { id:'farm_ogm',       name:'OGM Mystique',          icon:'🌿', cost:1000,   desc:'Fermes ×3',                      type:'bld',      bld:'farm',   val:3, req:null },
+  { id:'mine_drill',     name:'Foreuse Nucléaire',      icon:'💥', cost:5000,   desc:'Mines ×4',                       type:'bld',      bld:'mine',   val:4, req:null },
+  { id:'factory_ai',     name:'IA Boulangère',          icon:'🤖', cost:20000,  desc:'Usines ×5',                      type:'bld',      bld:'factory',val:5, req:null },
+  { id:'alchemy',        name:'Transmutation',          icon:'⚗️', cost:100000, desc:'CPS global ×1.5',               type:'global',   val:1.5, req:null             },
+  { id:'quantum',        name:'Cookies Quantiques',    icon:'🔬', cost:500000, desc:'CPS global ×2',                  type:'global',   val:2,   req:'alchemy'        },
+  { id:'big_bang',       name:'Big Bang Sucré',         icon:'💫', cost:2e6,    desc:'CPS global ×3',                  type:'global',   val:3,   req:'quantum'        },
+  { id:'essence_boost',  name:'Boost d\'Essence',       icon:'💜', cost:50000,  desc:'Essence génère des cookies',     type:'special',  val:0,   req:null             },
+  { id:'time_warp',      name:'Distorsion Temporelle',  icon:'⏰', cost:1e6,    desc:'Gain instant: 10s de CPS',       type:'burst',    val:10,  req:null             },
+  { id:'cookie_storm',   name:'Tempête Sucrée',         icon:'🌪️', cost:5e6,    desc:'CPS ×3 pendant 30s',             type:'storm',    val:3, dur:30, req:'quantum'  },
+  { id:'click_cps',      name:'Clic-CPS Fusion',        icon:'🔗', cost:2e6,    desc:'Clics += 1% du CPS',             type:'click_cps',val:0,  req:null             },
+  { id:'prestige_power', name:'Maîtrise Prestige',      icon:'👑', cost:1e6,    desc:'Bonus prestige ×2',              type:'prestige', val:2,   req:null             },
+  { id:'afk_boost',      name:'Débordement AFK',        icon:'💤', cost:500000, desc:'Récupération AFK +50%',          type:'afk',      val:1.5, req:null             },
+  { id:'rng_master',     name:'Maître du Destin',       icon:'🎲', cost:300000, desc:'Chance d\'événements ×2',        type:'rng',      val:0,   req:null             },
+];
+
+const QUESTS = [
+  { id:'q1',  name:'Premiers Pas',       desc:'Produire 100 cookies',              icon:'🍪', target:100,    type:'alltime',  reward:{ cookies:500 }},
+  { id:'q2',  name:'Cliqueur Acharné',   desc:'Cliquer 50 fois',                   icon:'👆', target:50,     type:'clicks',   reward:{ cookies:1000, essence:10 }},
+  { id:'q3',  name:'Premier Employé',    desc:'Acheter 1 bâtiment',                icon:'🏗️', target:1,      type:'bldtotal', reward:{ cookies:200 }},
+  { id:'q4',  name:'Baron du Sucre',     desc:'Posséder 10 000 cookies',           icon:'💰', target:10000,  type:'alltime',  reward:{ cookies:5000, title:'Baron du Biscuit' }},
+  { id:'q5',  name:'Petit Empire',       desc:'Posséder 5 bâtiments',              icon:'🏰', target:5,      type:'bldtotal', reward:{ cookies:3000, magic:20 }},
+  { id:'q6',  name:'Le Centenaire',      desc:'Produire 100 000 cookies au total', icon:'🎖️', target:100000, type:'alltime',  reward:{ cookies:20000, title:'Grand Pâtissier' }},
+  { id:'q7',  name:'Renaissance',        desc:'Effectuer un prestige',             icon:'✨', target:1,      type:'prestige', reward:{ stardust:50, title:"L'Éternel" }},
+  { id:'q8',  name:'Chercheur',          desc:'Débloquer 8 améliorations',         icon:'🔬', target:8,      type:'upgrades', reward:{ cookies:50000, title:'Alchimiste du Goût' }},
+  { id:'q9',  name:'Le Million',         desc:'Produire 1 000 000 cookies',        icon:'💎', target:1e6,    type:'alltime',  reward:{ cookies:100000, title:'Légende Sucrée', stardust:100 }},
+];
+
+const ACHIEVEMENTS = [
+  { id:'a1',  name:'Premier clic',   desc:'Cliquer pour la 1ère fois',  icon:'👆', req:()=>G.totalClicks>=1          },
+  { id:'a2',  name:'100 clics',      desc:'100 clics au total',          icon:'🖱️', req:()=>G.totalClicks>=100        },
+  { id:'a3',  name:'1000 clics',     desc:'1000 clics au total',         icon:'⚡', req:()=>G.totalClicks>=1000       },
+  { id:'a4',  name:'1er Bâtiment',   desc:'Acheter un bâtiment',         icon:'🏗️', req:()=>totalBld()>=1            },
+  { id:'a5',  name:'Manager',        desc:'10 bâtiments',                icon:'🏢', req:()=>totalBld()>=10           },
+  { id:'a6',  name:'Magnat',         desc:'50 bâtiments',                icon:'🏙️', req:()=>totalBld()>=50           },
+  { id:'a7',  name:'1ère Amélio',    desc:'Débloquer une amélioration',  icon:'🔮', req:()=>G.upgrades.length>=1     },
+  { id:'a8',  name:'Renaissant',     desc:'1er prestige',                icon:'✨', req:()=>G.prestige>=1            },
+  { id:'a9',  name:'10k CPS',        desc:'Atteindre 10 000 CPS',        icon:'⚙️', req:()=>G.cps>=10000            },
+  { id:'a10', name:'Millionnaire',   desc:'1M cookies produits',         icon:'💎', req:()=>G.allTimeCookies>=1e6    },
+  { id:'a11', name:'Chanceux',       desc:'Vivre un événement',          icon:'🎲', req:()=>G._hadEvent===true       },
+  { id:'a12', name:'Accompli',       desc:'Toutes les quêtes',           icon:'📜', req:()=>G.quests.length>=QUESTS.length },
+  { id:'a13', name:'Ascendant',      desc:'10 prestiges',                icon:'⭐', req:()=>G.prestige>=10           },
+  { id:'a14', name:'Fashionista',    desc:'5 skins débloqués',           icon:'🎨', req:()=>G.unlockedSkins.length>=5},
+  { id:'a15', name:'Dieu des Cookies',desc:'1 Milliard total',           icon:'🌟', req:()=>G.allTimeCookies>=1e9    },
+];
+
+const TITLES = [
+  { name:'Apprenti Boulanger',  req:null,    color:'#6b6b80'  },
+  { name:'Baron du Biscuit',    req:'q4',    color:'#f5c842'  },
+  { name:'Grand Pâtissier',     req:'q6',    color:'#f97316'  },
+  { name:'Alchimiste du Goût',  req:'q8',    color:'#a855f7'  },
+  { name:"L'Éternel",           req:'q7',    color:'#3b82f6'  },
+  { name:'Légende Sucrée',      req:'q9',    color:'#ef4444'  },
+  { name:'Grignoteur Débutant', req:'q1',    color:'#f5c842'  },
+  { name:'Dieu des Cookies',    req:'a15',   color:'#f5c842'  },
+];
+
+const SKINS = [
+  { emoji:'🍪', name:'Classique',  req:null  },
+  { emoji:'🍫', name:'Chocolat',   req:'a4'  },
+  { emoji:'🎂', name:'Gâteau',     req:'a5'  },
+  { emoji:'🍩', name:'Donut',      req:'a7'  },
+  { emoji:'⭐', name:'Étoile',     req:'a8'  },
+  { emoji:'💎', name:'Gemme',      req:'a10' },
+  { emoji:'🔥', name:'Feu',        req:'a9'  },
+  { emoji:'👑', name:'Couronne',   req:'a13' },
+  { emoji:'🌌', name:'Galaxie',    req:'a15' },
+];
+
+const EVENTS = [
+  { name:'☀️ Pluie Dorée!',     desc:'CPS ×5 pendant 15s!',          effect:'cps',   val:5,   dur:15, color:'#f5c842' },
+  { name:'🌪️ Tempête de Clics!', desc:'Clics ×10 pendant 10s!',       effect:'click', val:10,  dur:10, color:'#f97316' },
+  { name:'💜 Burst d\'Essence!', desc:'+500 Essence instantané!',      effect:'res',   res:'essence', val:500, dur:0, color:'#a855f7' },
+  { name:'⏰ Distorsion!',       desc:'60 secondes de CPS d\'un coup!',effect:'inst',  val:60,  dur:0,  color:'#3b82f6' },
+  { name:'💀 Malédiction!',      desc:'CPS /2 pendant 20s...',         effect:'cps',   val:.5,  dur:20, color:'#ef4444' },
+];
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function fmt(n) {
+  if (!n) return '0';
+  if (n < 1000) return Math.floor(n).toLocaleString();
+  const sfx = ['','K','M','B','T','Qa','Qi'];
+  const i = Math.min(Math.floor(Math.log10(n) / 3), sfx.length - 1);
+  return (n / Math.pow(1000, i)).toFixed(2) + sfx[i];
+}
+function totalBld() { return Object.values(buildings).reduce((s, b) => s + b.count, 0); }
+function bldCost(id) {
+  const b = BLDS.find(x => x.id === id);
+  return Math.ceil(b.base * Math.pow(1.15, buildings[id].count));
+}
+function calcCPS() {
+  let cps = 0;
+  BLDS.forEach(b => {
+    let r = b.cps * buildings[b.id].count;
+    G.upgrades.forEach(uid => {
+      const u = UPGRADES.find(x => x.id === uid);
+      if (u && u.type === 'bld' && u.bld === b.id) r *= u.val;
+    });
+    cps += r;
+  });
+  G.upgrades.forEach(uid => {
+    const u = UPGRADES.find(x => x.id === uid);
+    if (u && u.type === 'global') cps *= u.val;
+  });
+  cps *= G.prestigeMulti;
+  G.eventEffects.forEach(e => { if (e.effect === 'cps') cps *= e.val; });
+  if (G.stormTimer > 0) cps *= 3;
+  return cps;
+}
+function calcCPC() {
+  let c = 1;
+  G.upgrades.forEach(uid => {
+    const u = UPGRADES.find(x => x.id === uid);
+    if (u && u.type === 'click') c *= u.val;
+  });
+  if (G.upgrades.includes('click_cps')) c += G.cps * 0.01;
+  c *= G.prestigeMulti;
+  G.eventEffects.forEach(e => { if (e.effect === 'click') c *= e.val; });
+  return Math.max(1, c);
+}
+function prestigeGain() { return Math.max(0, Math.floor(Math.log10(G.allTimeCookies + 1))); }
+
+// ─── ACTIONS ─────────────────────────────────────────────────────────────────
+function clickCookie(e) {
+  const earned = calcCPC();
+  G.cookies += earned; G.totalCookies += earned; G.allTimeCookies += earned;
+  G.totalClicks++;
+  if (G.upgrades.includes('essence_boost')) G.resources.essence += earned * 0.001;
+  spawnFloat(e.clientX, e.clientY, '+' + fmt(earned));
+  const chance = G.upgrades.includes('rng_master') ? 0.006 : 0.003;
+  if (Math.random() < chance) triggerEvent();
+  tick_checks();
+}
+
+function buyBld(id) {
+  const cost = bldCost(id);
+  if (G.cookies < cost) return;
+  G.cookies -= cost;
+  buildings[id].count++;
+  toast('✅ ' + BLDS.find(b => b.id === id).name + ' acheté !', 'success');
+  tick_checks();
+  renderBuildings();
+}
+
+function buyUpgrade(id) {
+  const u = UPGRADES.find(x => x.id === id);
+  if (!u) return;
+  if (G.upgrades.includes(id)) return;
+  if (u.req && !G.upgrades.includes(u.req)) { toast('🔒 Prérequis manquant!'); return; }
+  if (G.cookies < u.cost) { toast('❌ Pas assez de cookies'); return; }
+  G.cookies -= u.cost;
+  G.upgrades.push(id);
+  if (u.type === 'burst') {
+    const bonus = G.cps * u.val;
+    G.cookies += bonus; G.allTimeCookies += bonus; G.totalCookies += bonus;
+    toast('⏰ +'+ fmt(bonus) + ' cookies!', 'success');
+  }
+  if (u.type === 'storm') { G.stormTimer = u.dur; toast('🌪️ Tempête 30s activée!', 'success'); }
+  if (u.type === 'prestige') { G.prestigeMulti = 1 + G.prestige * 0.04; }
+  toast('🔮 ' + u.name + ' débloqué!', 'success');
+  tick_checks();
+  renderTab();
+}
+
+function setSkin(emoji) {
+  if (!G.unlockedSkins.includes(emoji)) return;
+  G.skin = emoji;
+  document.getElementById('cookie').textContent = emoji;
+  document.getElementById('nav-avatar').textContent = emoji;
+  renderTab();
+  renderProfileModal();
+}
+
+function setTitle(name) {
+  if (!G.unlockedTitles.includes(name)) return;
+  G.title = name;
+  document.getElementById('nav-title').textContent = name;
+  document.getElementById('nav-title').style.color = TITLES.find(t=>t.name===name)?.color || 'var(--blue)';
+  renderProfileModal();
+  saveGame();
+}
+
+function doPrestige() {
+  const gain = prestigeGain();
+  document.getElementById('prestige-modal-txt').innerHTML =
+    `Vous allez gagner <b style="color:var(--purple)">${gain} étoile(s) ✨</b>.<br>
+    Votre bonus permanent sera de <b>+${(G.prestige + gain) * 2}% CPS</b>.<br><br>
+    <span style="color:var(--muted2)">Votre progression (cookies, bâtiments, améliorations) sera réinitialisée.</span>`;
+  document.getElementById('prestige-modal').style.display = 'flex';
+}
+
+function confirmPrestige() {
+  const gain = prestigeGain();
+  G.prestige += gain;
+  const hasPower = G.upgrades.includes('prestige_power');
+  G.prestigeMulti = 1 + G.prestige * (hasPower ? 0.04 : 0.02);
+  G.cookies = 0; G.totalCookies = 0;
+  G.upgrades = [];
+  BLDS.forEach(b => { buildings[b.id] = { count: 0 }; });
+  G.stormTimer = 0; G.eventEffects = [];
+  document.getElementById('prestige-modal').style.display = 'none';
+  toast(`✨ Prestige! +${gain} étoile(s). Bonus: +${Math.round((G.prestigeMulti-1)*100)}%`, 'success');
+  checkAchievements(); checkQuests();
+  updateUI(); renderBuildings(); renderTab();
+}
+
+// ─── EVENTS ──────────────────────────────────────────────────────────────────
+function triggerEvent() {
+  const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+  G._hadEvent = true;
+  const banner = document.getElementById('event-banner');
+  banner.style.display = 'block';
+  banner.style.borderColor = ev.color;
+  banner.style.color = ev.color;
+  banner.style.background = ev.color + '14';
+  banner.textContent = ev.name + ' — ' + ev.desc;
+  if (ev.dur > 0) {
+    G.eventEffects.push({ effect: ev.effect, val: ev.val, timer: ev.dur });
+  } else {
+    if (ev.effect === 'res') G.resources[ev.res] += ev.val;
+    if (ev.effect === 'inst') {
+      const bonus = G.cps * ev.val;
+      G.cookies += bonus; G.allTimeCookies += bonus; G.totalCookies += bonus;
+    }
+  }
+  toast(ev.name + ' ' + ev.desc, 'event');
+  setTimeout(() => { banner.style.display = 'none'; }, Math.max(ev.dur * 1000 || 4000, 4000));
+  checkAchievements();
+}
+
+// ─── CHECKS ──────────────────────────────────────────────────────────────────
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    if (G.achievements.includes(a.id)) return;
+    if (a.req()) {
+      G.achievements.push(a.id);
+      toast('🏆 Succès: ' + a.name, 'ach');
+      TITLES.forEach(t => { if (t.req === a.id && !G.unlockedTitles.includes(t.name)) G.unlockedTitles.push(t.name); });
+      SKINS.forEach(s => { if (s.req === a.id && !G.unlockedSkins.includes(s.emoji)) G.unlockedSkins.push(s.emoji); });
+    }
+  });
+}
+function checkQuests() {
+  QUESTS.forEach(q => {
+    if (G.quests.includes(q.id)) return;
+    let p = 0;
+    if (q.type === 'alltime') p = G.allTimeCookies;
+    if (q.type === 'clicks') p = G.totalClicks;
+    if (q.type === 'bldtotal') p = totalBld();
+    if (q.type === 'prestige') p = G.prestige;
+    if (q.type === 'upgrades') p = G.upgrades.length;
+    if (p >= q.target) {
+      G.quests.push(q.id);
+      const r = q.reward;
+      if (r.cookies) { G.cookies += r.cookies; G.allTimeCookies += r.cookies; }
+      if (r.essence) G.resources.essence += r.essence;
+      if (r.magic) G.resources.magic += r.magic;
+      if (r.stardust) G.resources.stardust += r.stardust;
+      if (r.title && !G.unlockedTitles.includes(r.title)) G.unlockedTitles.push(r.title);
+      toast('📜 Quête: ' + q.name + ' accomplie!', 'success');
+    }
+  });
+}
+function tick_checks() { checkAchievements(); checkQuests(); }
+
+// ─── GAME LOOP ────────────────────────────────────────────────────────────────
+let _ticks = 0;
+function gameTick() {
+  const now = Date.now();
+  const dt = (now - G.lastTick) / 1000;
+  G.lastTick = now;
+  G.cps = calcCPS();
+  G.cpc = calcCPC();
+  const earned = G.cps * dt;
+  G.cookies += earned; G.totalCookies += earned; G.allTimeCookies += earned;
+  G.resources.essence += buildings.lab.count * 0.01 * dt;
+  G.resources.magic += buildings.portal.count * 0.005 * dt;
+  G.resources.stardust += buildings.timemachine.count * 0.001 * dt;
+  if (G.upgrades.includes('essence_boost')) G.resources.essence += earned * 0.0005;
+  G.eventEffects = G.eventEffects.map(e => ({ ...e, timer: e.timer - dt })).filter(e => e.timer > 0);
+  if (G.stormTimer > 0) G.stormTimer = Math.max(0, G.stormTimer - dt);
+  G.eventCooldown -= dt;
+  if (G.eventCooldown <= 0) { G.eventCooldown = 90 + Math.random() * 90; }
+  _ticks++;
+  if (_ticks % 4 === 0) { tick_checks(); updateUI(); }
+  if (_ticks % 15 === 0) { renderBuildings(); if (G.activeTab === 'upgrades') renderTab(); }
+  if (_ticks % 50 === 0) saveGame();
+}
+
+// ─── UI ───────────────────────────────────────────────────────────────────────
+function updateUI() {
+  G.cps = calcCPS(); G.cpc = calcCPC();
+  document.getElementById('count-display').innerHTML = fmt(G.cookies) + ' <span>cookies</span>';
+  document.getElementById('cps-val').textContent = fmt(G.cps);
+  document.getElementById('cpc-val').textContent = fmt(G.cpc);
+  document.getElementById('total-info').textContent = 'Total produit: ' + fmt(G.allTimeCookies);
+  document.getElementById('nav-total').textContent = fmt(G.allTimeCookies);
+  document.getElementById('nav-cps').textContent = fmt(G.cps);
+  document.getElementById('nav-prestige').textContent = '✨' + G.prestige;
+  document.getElementById('nav-username').textContent = G.username;
+  document.getElementById('nav-title').textContent = G.title;
+  document.getElementById('r-essence').textContent = fmt(G.resources.essence);
+  document.getElementById('r-magic').textContent = fmt(G.resources.magic);
+  document.getElementById('r-stardust').textContent = fmt(G.resources.stardust);
+  // Prestige
+  const pg = prestigeGain();
+  document.getElementById('prestige-count').textContent = G.prestige + ' étoile(s)';
+  document.getElementById('prestige-preview').textContent = 'Vous gagneriez: ' + pg + ' étoile(s)';
+  document.getElementById('btn-prestige').disabled = G.allTimeCookies < 1e6;
+  // Multipliers
+  const mults = [];
+  if (G.prestige > 0) mults.push({ label: '✨ Prestige', val: 'x' + G.prestigeMulti.toFixed(2) });
+  G.eventEffects.forEach(e => mults.push({ label: e.effect==='cps'?'⚡ Event CPS':'👆 Event Clic', val: 'x' + e.val + ' (' + Math.ceil(e.timer) + 's)' }));
+  if (G.stormTimer > 0) mults.push({ label: '🌪️ Tempête', val: 'x3 (' + Math.ceil(G.stormTimer) + 's)' });
+  document.getElementById('mults-list').innerHTML = mults.length
+    ? mults.map(m => `<div class="mult-pill">${m.label} <b>${m.val}</b></div>`).join('')
+    : '<span style="font-size:10px;color:var(--muted)">Aucun actif</span>';
+}
+
+function renderBuildings() {
+  const container = document.getElementById('buildings-list');
+  container.innerHTML = '';
+  BLDS.forEach(b => {
+    const cost = bldCost(b.id);
+    const canAfford = G.cookies >= cost;
+    const bldCps = (b.cps * buildings[b.id].count).toFixed(1);
+    const div = document.createElement('div');
+    div.className = 'bld' + (canAfford ? '' : ' bld-locked');
+    div.dataset.bld = b.id;
+    div.innerHTML = `
+      <div class="bld-emoji">${b.icon}</div>
+      <div class="bld-body">
+        <div class="bld-name">${b.name}</div>
+        <div class="bld-info">
+          <span>${b.desc}</span>
+          ${buildings[b.id].count > 0 ? `<span class="bld-cps">+${fmt(bldCps)} CPS</span>` : ''}
+        </div>
+        <div class="bld-cost">${fmt(cost)} 🍪</div>
+      </div>
+      <div class="bld-count">${buildings[b.id].count}</div>`;
+    container.appendChild(div);
+  });
+}
+
+function renderTab() {
+  const body = document.getElementById('tab-body');
+  body.innerHTML = '';
+  if (G.activeTab === 'upgrades') {
+    const grid = document.createElement('div');
+    grid.className = 'upg-grid';
+    UPGRADES.forEach(u => {
+      const bought = G.upgrades.includes(u.id);
+      const locked = u.req && !G.upgrades.includes(u.req);
+      const div = document.createElement('div');
+      let cls = 'upg';
+      if (bought) cls += ' upg-bought';
+      else if (locked) cls += ' upg-locked';
+      div.className = cls;
+      div.dataset.uid = u.id;
+      div.innerHTML = `
+        <div class="upg-icon">${u.icon}</div>
+        <div class="upg-name">${u.name}</div>
+        <div class="upg-cost">${bought ? '✅' : fmt(u.cost) + ' 🍪'}</div>
+        <div class="upg-tooltip">
+          <b>${u.name}</b><br>${u.desc}
+          ${u.req ? '<br><span style="color:var(--muted)">Req: ' + UPGRADES.find(x=>x.id===u.req)?.name + '</span>' : ''}
+          ${locked ? '<br>🔒 Verrouillé' : ''}
+        </div>`;
+      grid.appendChild(div);
+    });
+    body.appendChild(grid);
+  } else if (G.activeTab === 'quests') {
+    QUESTS.forEach(q => {
+      const done = G.quests.includes(q.id);
+      let p = 0;
+      if (q.type==='alltime') p = G.allTimeCookies;
+      if (q.type==='clicks') p = G.totalClicks;
+      if (q.type==='bldtotal') p = totalBld();
+      if (q.type==='prestige') p = G.prestige;
+      if (q.type==='upgrades') p = G.upgrades.length;
+      const pct = Math.min((p / q.target) * 100, 100);
+      const r = q.reward;
+      const rStr = [r.cookies?fmt(r.cookies)+' 🍪':'',r.essence?r.essence+' 💜':'',r.magic?r.magic+' 🔵':'',r.stardust?r.stardust+' ⭐':'',r.title?'"'+r.title+'"':''].filter(Boolean).join(' · ');
+      const div = document.createElement('div');
+      div.className = 'quest' + (done ? ' done' : '');
+      div.innerHTML = `
+        <div class="quest-name">${q.icon} ${q.name} ${done ? '✅' : ''}</div>
+        <div class="quest-desc">${q.desc}</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        <div class="quest-prog-text">${fmt(Math.min(p, q.target))} / ${fmt(q.target)}</div>
+        <div class="quest-reward">🎁 ${rStr}</div>`;
+      body.appendChild(div);
+    });
+  } else if (G.activeTab === 'achievements') {
+    const grid = document.createElement('div');
+    grid.className = 'ach-grid';
+    ACHIEVEMENTS.forEach(a => {
+      const earned = G.achievements.includes(a.id);
+      const div = document.createElement('div');
+      div.className = 'ach' + (earned ? ' earned' : ' locked');
+      div.innerHTML = `
+        <span class="ach-icon">${a.icon}</span>
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-tip"><b>${a.name}</b><br>${a.desc}</div>`;
+      grid.appendChild(div);
+    });
+    body.appendChild(grid);
+    const info = document.createElement('div');
+    info.style.cssText = 'text-align:center;font-size:10px;color:var(--muted);margin-top:10px';
+    info.textContent = G.achievements.length + '/' + ACHIEVEMENTS.length + ' débloqués';
+    body.appendChild(info);
+  } else if (G.activeTab === 'leaderboard') {
+    updateLeaderboard();
+    const lb = getLeaderboard();
+    if (!lb.length) {
+      body.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:12px">Soyez le premier sur le classement!</div>';
+      return;
+    }
+    const medals = ['🥇','🥈','🥉'];
+    lb.forEach((e, i) => {
+      const div = document.createElement('div');
+      div.className = 'lb-row';
+      div.innerHTML = `
+        <div class="lb-rank">${medals[i] || '#'+(i+1)}</div>
+        <div class="lb-avatar">${e.avatar||'🍪'}</div>
+        <div class="lb-info">
+          <div class="lb-uname">${e.name}</div>
+          <div class="lb-utitle">${e.title||'Apprenti'} · ✨${e.prestige||0}</div>
+        </div>
+        <div class="lb-score">${fmt(e.score)}</div>`;
+      body.appendChild(div);
+    });
+  } else if (G.activeTab === 'skins') {
+    const grid = document.createElement('div');
+    grid.className = 'skin-grid';
+    SKINS.forEach(s => {
+      const unlocked = G.unlockedSkins.includes(s.emoji);
+      const active = G.skin === s.emoji;
+      const req = s.req ? ACHIEVEMENTS.find(a => a.id === s.req) : null;
+      const div = document.createElement('div');
+      div.className = 'skin-card' + (active ? ' sk-active' : '') + (!unlocked ? ' sk-locked' : '');
+      div.dataset.skinEmoji = s.emoji;
+      div.innerHTML = `
+        <span class="skin-emoji">${s.emoji}</span>
+        <div class="skin-label">${s.name}</div>
+        <div class="skin-sub">${unlocked ? (active ? '✅ Actif' : 'Disponible') : '🔒 ' + (req ? req.name : '???')}</div>`;
+      grid.appendChild(div);
+    });
+    body.appendChild(grid);
+  }
+}
+
+function renderProfileModal() {
+  const tg = document.getElementById('title-grid');
+  tg.innerHTML = '';
+  TITLES.forEach(t => {
+    const unlocked = G.unlockedTitles.includes(t.name);
+    const active = G.title === t.name;
+    const div = document.createElement('div');
+    div.className = 'title-opt' + (active ? ' tl-active' : '') + (!unlocked ? ' tl-locked' : '');
+    div.style.color = unlocked ? t.color : '';
+    div.dataset.titleName = t.name;
+    div.textContent = (unlocked ? '' : '🔒 ') + t.name;
+    tg.appendChild(div);
+  });
+  const ps = document.getElementById('profile-skins');
+  ps.innerHTML = '';
+  G.unlockedSkins.forEach(emoji => {
+    const div = document.createElement('div');
+    div.dataset.skinEmoji = emoji;
+    div.style.cssText = `font-size:28px;cursor:pointer;padding:6px;border-radius:8px;border:1px solid;border-color:${G.skin===emoji?'var(--blue)':'var(--border)'};background:${G.skin===emoji?'rgba(59,130,246,.1)':'var(--bg3)'};transition:.15s`;
+    div.textContent = emoji;
+    ps.appendChild(div);
+  });
+}
+
+// ─── SAVE / LOAD ──────────────────────────────────────────────────────────────
+let accounts = {};
+let lbData = [];
+try { accounts = JSON.parse(localStorage.getItem('chocorl_accounts') || '{}'); } catch(e) {}
+try { lbData = JSON.parse(localStorage.getItem('chocorl_lb') || '[]'); } catch(e) {}
+
+function saveGame() {
+  const save = { ...G, buildings: { ...buildings }, lastSave: Date.now() };
+  if (G.loggedIn && accounts[G.username]) {
+    accounts[G.username].save = JSON.stringify(save);
+    localStorage.setItem('chocorl_accounts', JSON.stringify(accounts));
+  }
+  updateLeaderboard();
+}
+
+function loadSave(str) {
+  try {
+    const d = JSON.parse(str);
+    const offSec = (Date.now() - d.lastSave) / 1000;
+    Object.assign(G, d);
+    if (d.buildings) Object.assign(buildings, d.buildings);
+    G.lastTick = Date.now();
+    G.cps = calcCPS();
+    const afkMult = G.upgrades.includes('afk_boost') ? 1.5 : 1;
+    const gained = Math.floor(G.cps * offSec * 0.5 * afkMult);
+    if (gained > 0) {
+      G.cookies += gained; G.totalCookies += gained; G.allTimeCookies += gained;
+      const banner = document.getElementById('offline-banner');
+      banner.style.display = 'block';
+      banner.textContent = '💤 Absent ' + Math.floor(offSec) + 's — +'  + fmt(gained) + ' cookies récupérés!';
+      document.getElementById('afk-time').textContent = Math.floor(offSec) + 's';
+      document.getElementById('afk-earned').textContent = '+' + fmt(gained);
+      setTimeout(() => banner.style.display = 'none', 6000);
+    }
+  } catch(e) {}
+}
+
+function updateLeaderboard() {
+  const entry = { name: G.username, score: G.allTimeCookies, prestige: G.prestige, title: G.title, avatar: G.skin };
+  const idx = lbData.findIndex(x => x.name === G.username);
+  if (idx >= 0) lbData[idx] = entry; else lbData.push(entry);
+  lbData.sort((a, b) => b.score - a.score);
+  lbData = lbData.slice(0, 20);
+  localStorage.setItem('chocorl_lb', JSON.stringify(lbData));
+}
+function getLeaderboard() { return lbData; }
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+function doLogin() {
+  const user = document.getElementById('auth-user').value.trim();
+  const pass = document.getElementById('auth-pass').value.trim();
+  if (!user || user.length < 2) { toast('Nom trop court (min 2 caractères)'); return; }
+  if (!pass || pass.length < 3) { toast('Mot de passe trop court (min 3 caractères)'); return; }
+  if (accounts[user] && accounts[user].pass !== pass) { toast('❌ Mot de passe incorrect!'); return; }
+  if (!accounts[user]) {
+    accounts[user] = { pass, save: null };
+    toast('✅ Compte créé avec succès!', 'success');
+  } else {
+    toast('✅ Connecté!', 'success');
+    if (accounts[user].save) loadSave(accounts[user].save);
+  }
+  G.username = user; G.loggedIn = true;
+  localStorage.setItem('chocorl_accounts', JSON.stringify(accounts));
+  document.getElementById('auth-modal').style.display = 'none';
+  updateUI(); renderBuildings(); renderTab();
+}
+
+function playGuest() {
+  G.username = 'Invité_' + Math.floor(Math.random() * 9999);
+  document.getElementById('auth-modal').style.display = 'none';
+  updateUI();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function toast(msg, type) {
+  const c = document.getElementById('toasts');
+  const d = document.createElement('div');
+  d.className = 'toast' + (type === 'success' ? ' t-success' : type === 'ach' ? ' t-ach' : type === 'event' ? ' t-event' : '');
+  d.textContent = msg;
+  c.appendChild(d);
+  setTimeout(() => d.remove(), 3200);
+}
+
+function spawnFloat(x, y, text) {
+  const el = document.createElement('div');
+  el.className = 'floatTxt';
+  el.style.left = (x - 16) + 'px';
+  el.style.top = (y - 10) + 'px';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 850);
+}
+
+// ─── EVENT DELEGATION ─────────────────────────────────────────────────────────
+document.getElementById('cookie-wrap').addEventListener('click', clickCookie);
+document.getElementById('nav-user-btn').addEventListener('click', () => {
+  renderProfileModal();
+  document.getElementById('profile-modal').style.display = 'flex';
+});
+document.getElementById('btn-login').addEventListener('click', doLogin);
+document.getElementById('btn-guest').addEventListener('click', playGuest);
+document.getElementById('btn-prestige').addEventListener('click', doPrestige);
+document.getElementById('btn-confirm-prestige').addEventListener('click', confirmPrestige);
+document.getElementById('btn-cancel-prestige').addEventListener('click', () => {
+  document.getElementById('prestige-modal').style.display = 'none';
+});
+document.getElementById('btn-close-profile').addEventListener('click', () => {
+  document.getElementById('profile-modal').style.display = 'none';
+});
+
+// Auth enter key
+['auth-user','auth-pass'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+});
+
+// Buildings list delegation
+document.getElementById('buildings-list').addEventListener('click', e => {
+  const bld = e.target.closest('[data-bld]');
+  if (bld) buyBld(bld.dataset.bld);
+});
+
+// Tab content delegation
+document.getElementById('tab-body').addEventListener('click', e => {
+  const upg = e.target.closest('[data-uid]');
+  if (upg) { buyUpgrade(upg.dataset.uid); return; }
+  const skin = e.target.closest('[data-skin-emoji]');
+  if (skin) { setSkin(skin.dataset.skinEmoji); return; }
+});
+
+// Profile modal delegation
+document.getElementById('title-grid').addEventListener('click', e => {
+  const opt = e.target.closest('[data-title-name]');
+  if (opt) setTitle(opt.dataset.titleName);
+});
+document.getElementById('profile-skins').addEventListener('click', e => {
+  const s = e.target.closest('[data-skin-emoji]');
+  if (s) setSkin(s.dataset.skinEmoji);
+});
+
+// Tabs
+document.getElementById('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn) return;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  G.activeTab = btn.dataset.tab;
+  renderTab();
+});
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.getElementById('cookie').textContent = G.skin;
+renderBuildings();
+renderTab();
+updateUI();
+setInterval(gameTick, 250);
+// Auto event trigger
+setInterval(() => { if (Math.random() < 0.12) triggerEvent(); }, 75000);
+</script>
+</body>
+</html>
